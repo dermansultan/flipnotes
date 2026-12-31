@@ -3,38 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Derman's Flipnotes</title>
+<title>Derman's Flipnote Archive</title>
 <meta name="description" content="Animations I drew on a Nintendo DSi between 2009 and 2011.">
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono&display=swap">
 <link rel="stylesheet" href="style.css">
+<link id="ahead" rel="prefetch" as="video">
 </head>
 <body>
-<section class="top-screen" aria-label="Player">
-  <header>
-    <h1>Derman's Flipnotes</h1>
-    <p>Animations I drew on a Nintendo DSi when I was a kid, from 2009 to 2011.</p>
-  </header>
-  <div class="player">
-    <video id="video" playsinline loop muted preload="auto"></video>
+<!-- Icons: Feather (feathericons.com), MIT licence -->
+<svg hidden>
+  <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></symbol>
+  <symbol id="icon-skip-back" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></symbol>
+  <symbol id="icon-skip-forward" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></symbol>
+  <symbol id="icon-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></symbol>
+  <symbol id="icon-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></symbol>
+  <symbol id="icon-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></symbol>
+  <symbol id="icon-minimize" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path></symbol>
+  <symbol id="icon-external-link" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></symbol>
+</svg>
+<nav><h1>Derman's Flipnote Archive</h1><a id="home" class="button" href="index.html"><svg class="icon" aria-hidden="true"><use href="#icon-home"/></svg>home</a></nav>
+<section class="viewer" aria-label="Player">
+  <div class="player" id="player">
+    <div class="print"><div class="face"><video id="video" playsinline muted preload="auto"></video></div></div>
+    <input id="scrub" type="range" min="0" value="0" step="1" aria-label="Frame">
     <div class="controls">
-      <button id="play" class="play" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg></button>
-      <button id="back" aria-label="Previous frame"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h2v10H3zM13 3v10h-2v-2H9V9H7V7h2V5h2V3z"/></svg></button>
-      <input id="scrub" type="range" min="0" value="0" step="1" aria-label="Frame">
-      <button id="next" aria-label="Next frame"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3h2v10h-2zM3 3v10h2v-2h2V9h2V7H7V5H5V3z"/></svg></button>
-      <button id="sound" hidden></button>
-    </div>
-    <div class="about">
-      <h2 id="title"></h2>
-      <p id="details"></p>
-      <p id="credit" hidden></p>
-      <a id="archive" target="_blank" rel="noopener">See it on the Flipnote Archive</a>
+      <button id="prev" class="button"><svg class="icon" aria-hidden="true"><use href="#icon-skip-back"/></svg>previous</button>
+      <button id="play" class="button" aria-label="Play"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></button>
+      <button id="full" class="button" hidden aria-label="Full screen" title="Full screen"><svg class="icon" aria-hidden="true"><use href="#icon-maximize"/></svg></button>
+      <button id="next" class="button primary">next<svg class="icon" aria-hidden="true"><use href="#icon-skip-forward"/></svg></button>
     </div>
   </div>
+  <div class="about">
+    <h2 id="title"></h2>
+    <label class="auto">autoplay <input id="auto" type="checkbox" role="switch" checked></label>
+    <p class="meta"><span id="details"></span><span id="in"></span></p>
+    <p class="meta"><a id="archive" target="_blank" rel="noopener">see it on the flipnote archive<svg class="icon" aria-hidden="true"><use href="#icon-external-link"/></svg></a></p>
+  </div>
 </section>
-<main id="list" class="bottom-screen"></main>
+<main>
+  <div id="filters" class="filters" role="group" aria-label="Show"></div>
+  <ul id="grid" class="grid"></ul>
+  <p class="foot">Recovered from the <a href="https://archive.sudomemo.net/">Flipnote Archive</a>, which saved millions of Flipnotes after Flipnote Hatena closed in 2013.</p>
+</main>
 <script src="flipnotes.js"></script>
 <script src="app.js"></script>
 </body>
